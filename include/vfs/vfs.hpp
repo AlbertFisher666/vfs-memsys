@@ -184,6 +184,7 @@ enum class FsError : u32 {
     NotEmpty        = 12,
     InvalidPath     = 13,
     NotMounted      = 14,
+    BadMagic        = 15,
 };
 
 const char* fs_error_string(FsError e);
@@ -220,10 +221,16 @@ void fs_set_logger(LogFn logger);
 // ------------------------------------------------------------
 
 // Create a new filesystem inside the given buffer. The buffer
-// must remain valid for the lifetime of the filesystem. The
-// logger is optional.
+// must remain valid for the lifetime of the filesystem.
 FsError fs_format(unsigned char* buffer, std::size_t size,
                   LogFn logger = nullptr);
+
+// Attach to an existing filesystem already present in the
+// buffer. Unlike fs_format, this does not overwrite the
+// buffer: it reads the superblock and validates it. Use this
+// to open a saved image.
+FsError fs_mount(unsigned char* buffer, std::size_t size,
+                 LogFn logger = nullptr);
 
 // Reset the filesystem to its initial empty state, reusing
 // the existing buffer.

@@ -55,3 +55,14 @@ if(VFS_BUILD_TESTS)
 
     add_test(NAME vfs_test COMMAND vfs_test)
 endif()
+
+# --- CLI tool ---
+
+add_executable(mfs tools/mfs_main.cpp)
+target_link_libraries(mfs PRIVATE vfs_lib)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(mfs PRIVATE
+        -Wall -Wextra -Wpedantic -Wshadow
+    )
+endif()

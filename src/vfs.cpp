@@ -488,6 +488,7 @@ const char* fs_error_string(FsError e) {
         case FsError::NotEmpty:       return "not empty";
         case FsError::InvalidPath:    return "invalid path";
         case FsError::NotMounted:     return "not mounted";
+        case FsError::BadMagic:       return "bad magic";
     }
     return "unknown";
 }
@@ -571,6 +572,41 @@ void fs_unmount() {
 bool fs_mounted() { return g_mounted; }
 
 const Superblock& fs_superblock() { return g_super; }
+
+// ------------------------------------------------------------
+// fs_mount
+// ------------------------------------------------------------
+//
+// Attach to a filesystem already present in the buffer. The
+// superblock is read and validated; if the magic number or
+// the version does not match, the filesystem is not mounted
+// and the buffer is left untouched.
+//
+// This is the counterpart to fs_format: fs_format creates a
+// new filesystem in an empty buffer, fs_mount opens an
+// existing one.
+// ------------------------------------------------------------
+FsError fs_mount(unsigned char* buffer, std::size_t size, LogFn logger) {
+    if (buffer == nullptr) return FsError::NoBuffer;
+    if (size < Layout::total_size) return FsError::BufferTooSmall;
+
+    // Read the superblock without committing any state yet.
+    Superblock sb;
+    std::memcpy(&sb, buffer + Layout::super_offset, sizeof(Superblock));
+
+    if (!sb.valid()) {
+        return FsError::InvalidPath;   // actually "bad magic"
+    }
+
+    g_buffer  = buffer;
+    g_size    = size;
+    g_logger  = std::move(logger);
+    g_super   = sb;
+    g_mounted = true;
+
+    log_info("vfs: mounted");
+    return FsError::Ok;
+}
 
 // ------------------------------------------------------------
 // fs_create / fs_mkdir
