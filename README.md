@@ -1,12 +1,12 @@
-# Test28 — VFS + MemorySystem
+# Test28 - VFS + MemorySystem
 
 An in-memory virtual file system with a command-line tool.
 
 ## Components
 
-- `vfs` — in-memory filesystem library
-- `MemorySystem` — arena, free list, slab allocator, object pool, ring buffer
-- `mfs` — CLI tool for creating and manipulating filesystem images
+- `vfs` - in-memory filesystem library
+- `MemorySystem` - arena, free list, slab allocator, object pool, ring buffer
+- `mfs` - CLI tool for creating and manipulating filesystem images
 
 ## Building
 
@@ -49,3 +49,24 @@ An in-memory virtual file system with a command-line tool.
     src/            library and test sources
     tools/          command-line tool
     build/          build output (not in git)
+
+## Dependencies
+
+The VFS integration layer (`vfs_memsys.hpp`) includes
+`MemorySystem.cpp` from the sibling project `Test24`.
+
+Both projects must live in the same parent directory:
+
+    parent/
+    |- Test24/MemorySystem.cpp
+    |- Test28/
+    |- CMakeLists.txt
+
+When cloning, clone both repositories:
+
+    git clone <url>/Test24
+    git clone <url>/Test28
+
+If you only need the VFS library (without MemorySystem
+integration), you can skip Test24: `vfs.hpp` has no
+external dependencies.
