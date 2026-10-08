@@ -663,6 +663,72 @@ FsError fs_unlink(u32 parent, const std::string& name) {
 }
 
 // ------------------------------------------------------------
+// fs_rename
+// ------------------------------------------------------------
+//
+// Move an entry from one directory to another, or rename it
+// in place. The implementation inserts the new entry first
+// and removes the old one second. If the insert fails, the
+// filesystem is left unchanged; there is nothing to undo.
+//
+// The remove step is not expected to fail: the entry is
+// known to exist and the parent directory is known to be
+// valid. If it does fail, we attempt a best-effort rollback
+// of the insert.
+// ------------------------------------------------------------
+FsError fs_rename(u32 old_parent, const std::string& old_name,
+                  u32 new_parent, const std::string& new_name) {
+    if (!g_mounted) return FsError::NotMounted;
+
+    if (old_name.empty() || old_name.size() > NAME_MAX)
+        return FsError::NameTooLong;
+    if (new_name.empty() || new_name.size() > NAME_MAX)
+        return FsError::NameTooLong;
+
+    // No-op: identical parent and name.
+    if (old_parent == new_parent && old_name == new_name)
+        return FsError::Ok;
+
+    // Both parents must be directories.
+    Inode old_dir;
+    internal::load_inode(old_parent, old_dir);
+    if (!old_dir.is_dir()) return FsError::NotADirectory;
+
+    Inode new_dir;
+    internal::load_inode(new_parent, new_dir);
+    if (!new_dir.is_dir()) return FsError::NotADirectory;
+
+    // The source must exist.
+    const u32 child = internal::dir_lookup(old_parent, old_name);
+    if (child == INVALID_INODE) return FsError::NotFound;
+
+    // The destination must not exist.
+    if (internal::dir_lookup(new_parent, new_name) != INVALID_INODE)
+        return FsError::AlreadyExists;
+
+    // Insert first. If this fails, nothing has changed.
+    FsError err = internal::dir_insert(new_parent, new_name, child);
+    if (err != FsError::Ok) return err;
+
+    // Remove second. This is expected to succeed; if it
+    // does not, we roll back the insert.
+    err = internal::dir_remove(old_parent, old_name);
+    if (err != FsError::Ok) {
+        internal::dir_remove(new_parent, new_name);
+        return err;
+    }
+
+    // Update the modified time of both directories.
+    const u64 t = internal::now();
+    old_dir.modified = t;
+    new_dir.modified = t;
+    internal::store_inode(old_parent, old_dir);
+    internal::store_inode(new_parent, new_dir);
+
+    return FsError::Ok;
+}
+
+// ------------------------------------------------------------
 // fs_lookup / fs_resolve
 // ------------------------------------------------------------
 
