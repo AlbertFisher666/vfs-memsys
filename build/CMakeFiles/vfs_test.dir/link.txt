@@ -1,0 +1,1 @@
+/usr/sbin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/vfs_test.dir/link.d CMakeFiles/vfs_test.dir/src/vfs_test.cpp.o -o vfs_test  libvfs_lib.a

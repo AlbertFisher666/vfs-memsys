@@ -1,0 +1,5 @@
+/home/albertfisher/Documents/TestCsharpAndCpp/Test28/build/CMakeFiles/vfs_lib.dir
+/home/albertfisher/Documents/TestCsharpAndCpp/Test28/build/CMakeFiles/vfs_test.dir
+/home/albertfisher/Documents/TestCsharpAndCpp/Test28/build/CMakeFiles/test.dir
+/home/albertfisher/Documents/TestCsharpAndCpp/Test28/build/CMakeFiles/edit_cache.dir
+/home/albertfisher/Documents/TestCsharpAndCpp/Test28/build/CMakeFiles/rebuild_cache.dir
