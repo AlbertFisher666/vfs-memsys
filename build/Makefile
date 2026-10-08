@@ -152,6 +152,19 @@ vfs_test/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/vfs_test.dir/build.make CMakeFiles/vfs_test.dir/build
 .PHONY : vfs_test/fast
 
+#=============================================================================
+# Target rules for targets named mfs
+
+# Build rule for target.
+mfs: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 mfs
+.PHONY : mfs
+
+# fast build rule for target.
+mfs/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mfs.dir/build.make CMakeFiles/mfs.dir/build
+.PHONY : mfs/fast
+
 src/vfs.o: src/vfs.cpp.o
 .PHONY : src/vfs.o
 
@@ -200,6 +213,30 @@ src/vfs_test.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/vfs_test.dir/build.make CMakeFiles/vfs_test.dir/src/vfs_test.cpp.s
 .PHONY : src/vfs_test.cpp.s
 
+tools/mfs_main.o: tools/mfs_main.cpp.o
+.PHONY : tools/mfs_main.o
+
+# target to build an object file
+tools/mfs_main.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mfs.dir/build.make CMakeFiles/mfs.dir/tools/mfs_main.cpp.o
+.PHONY : tools/mfs_main.cpp.o
+
+tools/mfs_main.i: tools/mfs_main.cpp.i
+.PHONY : tools/mfs_main.i
+
+# target to preprocess a source file
+tools/mfs_main.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mfs.dir/build.make CMakeFiles/mfs.dir/tools/mfs_main.cpp.i
+.PHONY : tools/mfs_main.cpp.i
+
+tools/mfs_main.s: tools/mfs_main.cpp.s
+.PHONY : tools/mfs_main.s
+
+# target to generate assembly for a file
+tools/mfs_main.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mfs.dir/build.make CMakeFiles/mfs.dir/tools/mfs_main.cpp.s
+.PHONY : tools/mfs_main.cpp.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -209,6 +246,7 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... test"
+	@echo "... mfs"
 	@echo "... vfs_lib"
 	@echo "... vfs_test"
 	@echo "... src/vfs.o"
@@ -217,6 +255,9 @@ help:
 	@echo "... src/vfs_test.o"
 	@echo "... src/vfs_test.i"
 	@echo "... src/vfs_test.s"
+	@echo "... tools/mfs_main.o"
+	@echo "... tools/mfs_main.i"
+	@echo "... tools/mfs_main.s"
 .PHONY : help
 
 

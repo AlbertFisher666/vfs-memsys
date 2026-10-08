@@ -1,0 +1,1 @@
+/usr/sbin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/mfs.dir/link.d CMakeFiles/mfs.dir/tools/mfs_main.cpp.o -o mfs  libvfs_lib.a
