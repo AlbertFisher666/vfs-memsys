@@ -32,7 +32,7 @@ An in-memory virtual file system with a command-line tool.
 
 - Inode-based layout (like ext2)
 - 512-byte blocks, 256 inodes, 1024 data blocks
-- 8 direct pointers per inode → 4 KB per file
+- 8 direct pointers per inode -> 4 KB per file
 - Bitmap for block allocation
 - `fs_check` for consistency verification
 
