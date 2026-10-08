@@ -319,6 +319,94 @@ void test_integrity() {
     std::free(buffer);
 }
 
+// ------------------------------------------------------------
+// Rename and move.
+// ------------------------------------------------------------
+void test_rename() {
+    std::printf("-- test_rename\n");
+
+    constexpr std::size_t size = vfs::Layout::total_size;
+    auto* buffer = static_cast<unsigned char*>(std::malloc(size));
+    vfs::fs_format(buffer, size, test_logger);
+
+    // --- Rename in place ---
+
+    const vfs::u32 f = vfs::fs_create(vfs::ROOT_INODE, "old.txt");
+    check(f != vfs::INVALID_INODE, "create old.txt");
+
+    vfs::FsError err =
+        vfs::fs_rename(vfs::ROOT_INODE, "old.txt",
+                       vfs::ROOT_INODE, "new.txt");
+    check(err == vfs::FsError::Ok, "rename old.txt -> new.txt");
+
+    check_eq_u32(vfs::fs_lookup(vfs::ROOT_INODE, "old.txt"),
+                 vfs::INVALID_INODE, "old name gone");
+    check_eq_u32(vfs::fs_lookup(vfs::ROOT_INODE, "new.txt"),
+                 f, "new name resolves to same inode");
+
+    // --- Rename to existing name fails ---
+
+    const vfs::u32 other = vfs::fs_create(vfs::ROOT_INODE, "other.txt");
+    check(other != vfs::INVALID_INODE, "create other.txt");
+
+    err = vfs::fs_rename(vfs::ROOT_INODE, "new.txt",
+                         vfs::ROOT_INODE, "other.txt");
+    check(err == vfs::FsError::AlreadyExists, "rename to existing fails");
+
+    // Both entries must still exist.
+    check_eq_u32(vfs::fs_lookup(vfs::ROOT_INODE, "new.txt"),
+                 f, "new.txt still exists");
+    check_eq_u32(vfs::fs_lookup(vfs::ROOT_INODE, "other.txt"),
+                 other, "other.txt still exists");
+
+    // --- Rename nonexistent fails ---
+
+    err = vfs::fs_rename(vfs::ROOT_INODE, "missing.txt",
+                         vfs::ROOT_INODE, "x.txt");
+    check(err == vfs::FsError::NotFound, "rename missing fails");
+
+    // --- Move across directories ---
+
+    const vfs::u32 dir_a = vfs::fs_mkdir(vfs::ROOT_INODE, "a");
+    const vfs::u32 dir_b = vfs::fs_mkdir(vfs::ROOT_INODE, "b");
+    check(dir_a != vfs::INVALID_INODE, "mkdir a");
+    check(dir_b != vfs::INVALID_INODE, "mkdir b");
+
+    const vfs::u32 inside = vfs::fs_create(dir_a, "inside.txt");
+    check(inside != vfs::INVALID_INODE, "create a/inside.txt");
+
+    err = vfs::fs_rename(dir_a, "inside.txt", dir_b, "moved.txt");
+    check(err == vfs::FsError::Ok, "move a/inside.txt -> b/moved.txt");
+
+    check_eq_u32(vfs::fs_lookup(dir_a, "inside.txt"),
+                 vfs::INVALID_INODE, "source removed");
+    check_eq_u32(vfs::fs_lookup(dir_b, "moved.txt"),
+                 inside, "destination resolves");
+
+    // --- No-op rename ---
+
+    err = vfs::fs_rename(vfs::ROOT_INODE, "new.txt",
+                         vfs::ROOT_INODE, "new.txt");
+    check(err == vfs::FsError::Ok, "no-op rename returns Ok");
+    check_eq_u32(vfs::fs_lookup(vfs::ROOT_INODE, "new.txt"),
+                 f, "no-op rename leaves entry in place");
+
+    // --- Rename a directory ---
+
+    err = vfs::fs_rename(vfs::ROOT_INODE, "a",
+                         vfs::ROOT_INODE, "renamed_a");
+    check(err == vfs::FsError::Ok, "rename directory");
+    check_eq_u32(vfs::fs_lookup(vfs::ROOT_INODE, "renamed_a"),
+                 dir_a, "renamed directory resolves");
+
+    // --- fs_check must still be clean ---
+
+    check_eq_u32(vfs::fs_check(), 0, "fs_check after renames");
+
+    vfs::fs_unmount();
+    std::free(buffer);
+}
+
 void test_memsys_integrity() {
     std::printf("-- test_memsys_integrity\n");
 
@@ -372,6 +460,7 @@ int main() {
     test_full_file();
     test_memsys_integration();
     test_memsys_integrity();
+    test_rename();
     test_memsys_oom();
     test_integrity();
 

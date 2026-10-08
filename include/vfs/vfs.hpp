@@ -252,6 +252,15 @@ u32 fs_mkdir(u32 parent, const std::string& name);
 // Remove a file or an empty directory.
 FsError fs_unlink(u32 parent, const std::string& name);
 
+// Rename a file or directory within the same parent, or
+// move it to a different parent directory. The new name
+// must not already exist in the target directory.
+//
+// The operation is atomic with respect to the API: either
+// the entry appears under the new name, or the filesystem
+// is left unchanged. Partial states are not observable.
+FsError fs_rename(u32 old_parent, const std::string& old_name,
+                  u32 new_parent, const std::string& new_name);                 
 // Look up a name in a directory. Returns INVALID_INODE if
 // the name is not found.
 u32 fs_lookup(u32 dir, const std::string& name);
