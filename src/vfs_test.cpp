@@ -17,6 +17,7 @@
 // ============================================================
 
 #include "vfs/vfs.hpp"
+#include "vfs/vfs_memsys.hpp"
 
 #include <cstdio>
 #include <cstdlib>
@@ -251,6 +252,53 @@ void test_full_file() {
     std::free(buffer);
 }
 
+// ------------------------------------------------------------
+// Integration with MemorySystem: basic smoke test.
+// Verifies that fs_format_with works, that a file can be
+// created and read back, and that VFS log messages arrive
+// in the MemorySystem's ring buffer.
+// ------------------------------------------------------------
+void test_memsys_integration() {
+    std::printf("-- test_memsys_integration\n");
+
+    // 2 MB of arena: the VFS buffer (~530 KB) fits with
+    // plenty of room for slabs and the object pool.
+    memsys::MemorySystem<char, 16, 64> ms(2 * 1024 * 1024);
+
+    const vfs::FsError err = vfs::fs_format_with(ms);
+    check(err == vfs::FsError::Ok, "fs_format_with");
+    check(vfs::fs_mounted(), "mounted after fs_format_with");
+
+    const vfs::u32 file = vfs::fs_create(vfs::ROOT_INODE, "note.txt");
+    check(file != vfs::INVALID_INODE, "create note.txt");
+
+    const char* text = "from MemorySystem";
+    const vfs::u32 len = static_cast<vfs::u32>(std::strlen(text));
+
+    const vfs::u32 wrote = vfs::fs_write(file, 0, text, len);
+    check_eq_u32(wrote, len, "write full length");
+
+    char buf[32] = {};
+    const vfs::u32 got = vfs::fs_read(file, 0, buf, sizeof(buf));
+    check_eq_u32(got, len, "read length");
+    check(std::strcmp(buf, text) == 0, "read contents");
+
+    // The VFS should have pushed log messages into the
+    // MemorySystem's ring buffer.
+    check(ms.logBuffer().totalPushed() > 0,
+          "MemorySystem received VFS log messages");
+
+    // Filesystem integrity must still hold.
+    check_eq_u32(vfs::fs_check(), 0, "fs_check clean");
+
+    vfs::fs_unmount();
+
+    // The MemorySystem is unaffected by the unmount and
+    // can still be used for other allocations.
+    auto* extra = ms.allocateBytes(1024);
+    check(extra != nullptr, "MemorySystem usable after unmount");
+}
+
 void test_integrity() {
     std::printf("-- test_integrity\n");
 
@@ -271,6 +319,47 @@ void test_integrity() {
     std::free(buffer);
 }
 
+void test_memsys_integrity() {
+    std::printf("-- test_memsys_integrity\n");
+
+    memsys::MemorySystem<char, 32, 128> ms(4 * 1024 * 1024);
+
+    vfs::fs_format_with(ms);
+
+    // Create a substantial tree.
+    for (int i = 0; i < 20; ++i) {
+        char name[32];
+        std::snprintf(name, sizeof(name), "file_%02d.txt", i);
+        const vfs::u32 f = vfs::fs_create(vfs::ROOT_INODE, name);
+
+        char data[100];
+        std::snprintf(data, sizeof(data), "content of file %d", i);
+        vfs::fs_write(f, 0, data, static_cast<vfs::u32>(std::strlen(data)));
+    }
+
+    const vfs::u32 dir = vfs::fs_mkdir(vfs::ROOT_INODE, "sub");
+    for (int i = 0; i < 10; ++i) {
+        char name[32];
+        std::snprintf(name, sizeof(name), "inner_%02d", i);
+        vfs::fs_create(dir, name);
+    }
+
+    check_eq_u32(vfs::fs_check(), 0, "fs_check after mixed workload");
+
+    vfs::fs_unmount();
+}
+
+void test_memsys_oom() {
+    std::printf("-- test_memsys_oom\n");
+
+    // Tiny arena: too small to hold the VFS buffer (~530 KB).
+    memsys::MemorySystem<char, 4, 16> ms(128 * 1024);   // 128 KB
+
+    const vfs::FsError err = vfs::fs_format_with(ms);
+    check(err == vfs::FsError::NoBuffer, "fs_format_with fails on OOM");
+    check(!vfs::fs_mounted(), "not mounted after OOM");
+}
+
 } // anonymous namespace
 
 int main() {
@@ -281,6 +370,9 @@ int main() {
     test_read_write();
     test_directories();
     test_full_file();
+    test_memsys_integration();
+    test_memsys_integrity();
+    test_memsys_oom();
     test_integrity();
 
     std::printf("\n%d checks, %d failures\n", g_checks, g_failures);

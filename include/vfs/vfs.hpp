@@ -37,6 +37,7 @@
 #include <cstdint>
 #include <cstddef>
 #include <string>
+#include <functional>
 #include <vector>
 
 namespace vfs {
@@ -204,7 +205,7 @@ enum class LogLevel : u8 {
     Error   = 2,
 };
 
-using LogFn = void(*)(LogLevel level, const char* message);
+using LogFn = std::function<void(LogLevel level, const char* message)>;
 
 // Install or replace the logging callback. Passing nullptr
 // disables logging.

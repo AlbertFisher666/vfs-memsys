@@ -20,8 +20,12 @@ add_library(vfs_lib STATIC
     src/vfs.cpp
 )
 
+# MemorySystem lives in a sibling project. It is included
+# at compile time by vfs_memsys.hpp; no separate compilation
+# is needed because it is header-only in practice.
 target_include_directories(vfs_lib
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include
+           ${CMAKE_CURRENT_SOURCE_DIR}/../Test24
 )
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
