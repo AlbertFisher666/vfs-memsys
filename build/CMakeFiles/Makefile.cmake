@@ -49,4 +49,5 @@ set(CMAKE_MAKEFILE_PRODUCTS
 set(CMAKE_DEPEND_INFO_FILES
   "CMakeFiles/vfs_lib.dir/DependInfo.cmake"
   "CMakeFiles/vfs_test.dir/DependInfo.cmake"
+  "CMakeFiles/mfs.dir/DependInfo.cmake"
   )
