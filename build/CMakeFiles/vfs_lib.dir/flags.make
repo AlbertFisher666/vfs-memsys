@@ -4,7 +4,7 @@
 # compile CXX with /usr/sbin/c++
 CXX_DEFINES = 
 
-CXX_INCLUDES = -I/home/albertfisher/Documents/TestCsharpAndCpp/Test28/include
+CXX_INCLUDES = -I/home/albertfisher/Documents/TestCsharpAndCpp/Test28/include -I/home/albertfisher/Documents/TestCsharpAndCpp/Test28/../Test24
 
 CXX_FLAGS = -O3 -DNDEBUG -std=c++17 -Wall -Wextra -Wpedantic -Wshadow
 

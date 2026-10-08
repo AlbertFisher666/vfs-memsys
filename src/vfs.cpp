@@ -57,7 +57,7 @@ u8*         g_buffer  = nullptr;
 std::size_t g_size    = 0;
 bool        g_mounted = false;
 Superblock  g_super{};
-LogFn       g_logger  = nullptr;
+LogFn       g_logger;
 
 // ------------------------------------------------------------
 // Emit a log message if a logger is installed.
