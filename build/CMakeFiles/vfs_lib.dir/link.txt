@@ -1,2 +1,0 @@
-/usr/sbin/ar qc libvfs_lib.a CMakeFiles/vfs_lib.dir/src/vfs.cpp.o
-/usr/sbin/ranlib libvfs_lib.a

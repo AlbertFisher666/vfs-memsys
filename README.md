@@ -1,4 +1,4 @@
-# Test28 - VFS + MemorySystem
+# vfs-memsys - VFS + MemorySystem
 
 An in-memory virtual file system with a command-line tool.
 
@@ -53,20 +53,20 @@ An in-memory virtual file system with a command-line tool.
 ## Dependencies
 
 The VFS integration layer (`vfs_memsys.hpp`) includes
-`MemorySystem.cpp` from the sibling project `Test24`.
+`MemorySystem.cpp` from the sibling project `memory-system`.
 
 Both projects must live in the same parent directory:
 
     parent/
-    |- Test24/MemorySystem.cpp
-    |- Test28/
+    |- memory-system/MemorySystem.cpp
+    |- vfs-memsys/
     |- CMakeLists.txt
 
 When cloning, clone both repositories:
 
-    git clone <url>/Test24
-    git clone <url>/Test28
+    git clone <url>/memory-system
+    git clone <url>/vfs-memsys
 
 If you only need the VFS library (without MemorySystem
-integration), you can skip Test24: `vfs.hpp` has no
+integration), you can skip memory-system: `vfs.hpp` has no
 external dependencies.
