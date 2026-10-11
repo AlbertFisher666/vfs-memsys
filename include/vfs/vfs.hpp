@@ -1,6 +1,6 @@
 // ============================================================
 // vfs.hpp
-// Virtual File System — an in-memory, low-level filesystem.
+// Virtual File System - an in-memory, low-level filesystem.
 //
 // Companion to MemorySystem.cpp. The VFS does not allocate
 // memory itself: the caller provides a contiguous buffer and
