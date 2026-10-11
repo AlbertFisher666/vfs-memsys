@@ -38,11 +38,11 @@ namespace vfs {
 // There is exactly one filesystem per process. The state is
 // kept in a small set of global variables:
 //
-//   g_buffer   — pointer to the caller-provided byte buffer
-//   g_size     — size of that buffer, in bytes
-//   g_mounted  — true if fs_format or fs_reset succeeded
-//   g_super    — in-memory copy of the superblock
-//   g_logger   — optional logging callback
+//   g_buffer   - pointer to the caller-provided byte buffer
+//   g_size     - size of that buffer, in bytes
+//   g_mounted  - true if fs_format or fs_reset succeeded
+//   g_super    - in-memory copy of the superblock
+//   g_logger   - optional logging callback
 //
 // The inode table and the bitmap are not cached; they live
 // directly in the buffer and are read/written on demand.
@@ -207,7 +207,7 @@ void free_block(u32 block) {
 //   byte  4..7   size (u32, little-endian)
 //   byte  8..15  created (u64, little-endian)
 //   byte 16..23  modified (u64, little-endian)
-//   byte 24..27  direct[0], direct[1] (two u16? no — see below)
+//   byte 24..27  direct[0], direct[1] (two u16? no - see below)
 //
 // Because INODE_DIRECT is 8 and each pointer is u32, the
 // direct array would need 32 bytes on its own. To keep the
