@@ -25,7 +25,7 @@ add_library(vfs_lib STATIC
 # is needed because it is header-only in practice.
 target_include_directories(vfs_lib
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include
-           ${CMAKE_CURRENT_SOURCE_DIR}/../Test24
+           ${CMAKE_CURRENT_SOURCE_DIR}/../memory-system
 )
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
