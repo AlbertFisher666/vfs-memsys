@@ -45,10 +45,14 @@ An in-memory virtual file system with a command-line tool.
 
 ## Layout
 
-    include/vfs/    public headers
-    src/            library and test sources
-    tools/          command-line tool
-    build/          build output (not in git)
+    include/vfs/                public headers
+    src/                        library and test sources
+    tools/                      command-line tool
+    build/                      build output (not in git)
+    CMakeLists.txt              build configuration
+    README.md                   this document
+    LICENSE                     MIT license text
+    .github/workflows/ci.yml    build + test on push (CI)
 
 ## Dependencies
 
@@ -70,3 +74,11 @@ When cloning, clone both repositories:
 If you only need the VFS library (without MemorySystem
 integration), you can skip memory-system: `vfs.hpp` has no
 external dependencies.
+
+## Version
+
+v1.0.1 - after cosmetic refactor (CI, README layout). Logic unchanged from v1.0.
+
+## License
+
+MIT. See LICENSE
