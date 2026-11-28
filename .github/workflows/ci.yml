@@ -1,0 +1,19 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: vfs-memsys
+      - uses: actions/checkout@v4
+        with:
+          repository: AlbertFisher666/memory-system
+          path: memory-system
+      - name: configure
+        run: cmake -B build -S vfs-memsys
+      - name: build
+        run: cmake --build build
+      - name: test
+        run: ctest --test-dir build --output-on-failure
