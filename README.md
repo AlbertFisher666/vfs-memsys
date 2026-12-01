@@ -81,4 +81,4 @@ v1.0.1 - after cosmetic refactor (CI, README layout). Logic unchanged from v1.0.
 
 ## License
 
-MIT. See LICENSE
+MIT. See LICENSE.
