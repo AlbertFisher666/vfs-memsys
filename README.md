@@ -51,7 +51,7 @@ An in-memory virtual file system with a command-line tool.
     build/                      build output (not in git)
     CMakeLists.txt              build configuration
     README.md                   this document
-    LICENSE                     MIT license text
+    LICENSE                     GPLv3 license text
     .github/workflows/ci.yml    build + test on push (CI)
 
 ## Dependencies
@@ -81,4 +81,6 @@ v1.0.1 - after cosmetic refactor (CI, README layout). Logic unchanged from v1.0.
 
 ## License
 
-MIT. See LICENSE.
+This project is licensed under the **GNU General Public License v3.0 (GPLv3)**.
+
+**Note on prior versions:** Versions of this project released prior to this change were licensed under the MIT License. The rights granted for those prior versions under the MIT License remain in effect and cannot be revoked. Only new versions released under GPLv3 are subject to GPLv3 terms.
