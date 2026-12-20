@@ -17,3 +17,20 @@ jobs:
         run: cmake --build build
       - name: test
         run: ctest --test-dir build --output-on-failure
+
+  sanitize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: vfs-memsys
+      - uses: actions/checkout@v4
+        with:
+          repository: AlbertFisher666/memory-system
+          path: memory-system
+      - name: configure (asan)
+        run: cmake -B build-asan -S vfs-memsys -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
+      - name: build (asan)
+        run: cmake --build build-asan
+      - name: test (asan)
+        run: ctest --test-dir build-asan --output-on-failure
