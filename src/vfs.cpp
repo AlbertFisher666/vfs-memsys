@@ -198,40 +198,22 @@ void free_block(u32 block) {
 // SECTION 4: INODE SERIALIZATION
 // ============================================================
 //
-// An inode is stored in 32 bytes at Layout::inode_pos(idx).
-// The on-disk layout is:
+//  An inode is stored in INODE_SIZE (64) bytes at Layout::inode_pos(idx).
+//  On-disk layout:
 //
-//   byte  0      type (1 byte)
-//   byte  1      flags (1 byte)
-//   byte  2..3   link_count (u16, little-endian)
-//   byte  4..7   size (u32, little-endian)
-//   byte  8..15  created (u64, little-endian)
-//   byte 16..23  modified (u64, little-endian)
-//   byte 24..27  direct[0], direct[1] (two u16? no - see below)
+//      byte  0      type (1 byte)
+//      byte  1      flags (1 byte)
+//      byte  2..3   link_count (u16, little-endian)
+//      byte  4..7   size (u32, little-endian)
+//      byte  8..15  created (u64, little-endian)
+//      byte 16..23  modified (u64, little-endian)
+//      byte 24..31  reserved (zeroed by store_inode)
+//      byte 32..63  direct[0..7] (8 x u32, little-endian)
 //
-// Because INODE_DIRECT is 8 and each pointer is u32, the
-// direct array would need 32 bytes on its own. To keep the
-// inode at 32 bytes, we store only the first four direct
-// pointers on disk and use the remaining bytes for timestamps.
-//
-// This is a deliberate trade-off. The in-memory Inode struct
-// has room for eight pointers, but the persistent format
-// supports only four. The serializer rejects inodes with
-// non-zero pointers in slots 4..7. This keeps the format
-// simple and the file limit predictable.
-//
-// Revised on-disk layout:
-//
-//   byte  0      type
-//   byte  1      flags
-//   byte  2..3   link_count
-//   byte  4..7   size
-//   byte  8..11  created (low 32 bits)
-//   byte 12..15  modified (low 32 bits)
-//   byte 16..31  direct[0..3] (four u32)
-//
-// The high halves of the timestamps are not persisted. This
-// is acceptable for a small in-memory filesystem.
+//  store_inode zeroes the whole 64-byte slot first, then writes
+//  the fields above. load_inode reads them back by fixed offsets.
+//  sizeof(Inode) is 56 in memory; the remaining 8 bytes in the
+//  on-disk slot are reserved.
 //
 // ============================================================
 
@@ -529,7 +511,7 @@ FsError fs_format(unsigned char* buffer, std::size_t size, LogFn logger) {
     g_super.total_inodes = MAX_INODES;
     g_super.free_inodes  = MAX_INODES - 1;   // root takes one
     g_super.total_blocks = MAX_BLOCKS;
-    g_super.free_blocks  = MAX_BLOCKS - 1;   // root takes one
+    g_super.free_blocks  = MAX_BLOCKS - 2;   // root takes one, block 0 is sentinel
     g_super.root_inode   = ROOT_INODE;
 
     buf_write_as<Superblock>(Layout::super_offset, g_super);
@@ -595,7 +577,7 @@ FsError fs_mount(unsigned char* buffer, std::size_t size, LogFn logger) {
     std::memcpy(&sb, buffer + Layout::super_offset, sizeof(Superblock));
 
     if (!sb.valid()) {
-        return FsError::InvalidPath;   // actually "bad magic"
+        return FsError::BadMagic;   // actually "bad magic"
     }
 
     g_buffer  = buffer;
@@ -1017,9 +999,9 @@ void fs_dump() {
         if (in.is_free()) continue;
 
         const char* type = in.is_dir() ? "dir" : "file";
-        logf(LogLevel::Info, "  inode %3u  %-4s  size=%u  blocks=[%u,%u,%u,%u]",
-             i, type, in.size,
-             in.direct[0], in.direct[1], in.direct[2], in.direct[3]);
+        logf(LogLevel::Info, "  inode %3u  %-4s  size=%u  blocks(first 4)=[%u,%u,%u,%u]",
+                i, type, in.size,
+                in.direct[0], in.direct[1], in.direct[2], in.direct[3]);
     }
 }
 
@@ -1124,6 +1106,20 @@ u32 fs_check() {
     } else {
         logf(LogLevel::Error, "vfs: check found %u problem(s)", problems);
     }
+
+    // 3. Superblock free_blocks vs. bitmap.
+    // Block 0 is a sentinel and is never allocated.
+    u32 free_in_bitmap = 0;
+    for (u32 i = 1; i < g_super.total_blocks; ++i) {
+        if (!internal::bitmap_test(i)) ++free_in_bitmap;
+    }
+    if (free_in_bitmap != g_super.free_blocks) {
+        logf(LogLevel::Error,
+                "vfs: free_blocks %u != bitmap free %u",
+                g_super.free_blocks, free_in_bitmap);
+        ++problems;
+    }
+
     return problems;
 }
 

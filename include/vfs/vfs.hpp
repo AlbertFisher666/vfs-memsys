@@ -134,6 +134,9 @@ struct Superblock {
     }
 };
 
+static_assert(sizeof(Superblock) <= BLOCK_SIZE,
+              "Superblock must fit in BLOCK_SIZE bytes");
+
 enum class InodeType : u8 {
     Free = 0,
     File = 1,
@@ -153,6 +156,9 @@ struct Inode {
     bool is_file() const { return type == InodeType::File; }
     bool is_dir()  const { return type == InodeType::Dir;  }
 };
+
+static_assert(sizeof(Inode) <= INODE_SIZE,
+              "Inode must fit in INODE_SIZE bytes");
 
 struct DirEntry {
     u32  inode = 0;
